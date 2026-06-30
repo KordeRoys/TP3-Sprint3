@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Heroe</title>
+</head>
+<body>
+    <h1>Editar: <%= heroe.nombreSuperHeroe %></h1>
+
+    <form id="editForm">
+        <label
+            >Nombre de superhéroe:
+            <input 
+                type="text"
+                 name="nombreSuperHeroe" 
+                 value="<%= heroe.nombreSuperHeroe %>" 
+                 required 
+            /> </label>
+        <br />
+
+        <label
+            >Nombre real:
+            <input 
+                type="text" 
+                name="nombreReal" 
+                value="<%= heroe['Nombre Real'] %>" 
+                required 
+            /> </label>
+        <br />
+
+        <label
+            >Edad:
+            <input 
+                type="number" 
+                name="edad" 
+                value="<%= heroe.edad %>" 
+                min="0"
+            /> </label>
+        <br />
+
+        <label
+            >Planeta de Origen:
+            <input 
+                type="text" 
+                name="planetaOrigen" 
+                value="<%= heroe['Planeta de Origen'] %>"
+                
+            /> </label>
+        <br />
+
+        <label
+            >Debilidad:
+            <input 
+                type="text" 
+                name="debilidad" 
+                value="<%= heroe.debilidad %>" 
+               
+            /> </label> 
+        <br />
+
+        <label
+            >Poderes (separados por coma):
+            <input 
+                type="text" 
+                name="poderes" 
+                value="<%= heroe.poderes %>" 
+               
+            /> </label> 
+        <br />
+
+        <label
+            >Aliados (separados por coma):
+            <input 
+                type="text" 
+                name="aliados" 
+                value="<%= heroe.aliados %>" 
+                
+            /> </label>
+        <br />
+
+         <label
+            >Enemigos (separados por coma):
+            <input 
+                type="text" 
+                name="enemigos" 
+                value="<%= heroe.enemigos %>" 
+                
+            /> </label>
+        <br />
+
+        <label
+            >Creador:
+            <input 
+                type="text" 
+                name="creador" 
+                value="<%= heroe.creador %>" 
+             
+            /> </label>
+        <br />
+         
+        <br />
+        <button type="submit">Guardar Cambios</button>
+    </form>
+
+    <!--Join es un método de los arrays en JavaScript que une todos los elementos en una cadena, separados por el carácter especificado -->
+
+    <br /><br />
+    <a href="/dashboard"> Volver al Dashboard</a>
+    <script>
+        document 
+            .getElementById("editForm")
+            .addEventListener("submit", async (e) => {
+                e.preventDefault(); //preventDefault evita que el formulario se envíe de la manera tradicional, lo que recargaría la página. En su lugar, manejamos el envío con JavaScript.
+                const form = e.target;
+                // constante para convertir los campos de texto separados por coma en arrays,
+                // eliminando espacios extra y valores vacios
+                const splitCSV = (val) => 
+                    val
+                        .split(",")
+                        .map((s) => s.trim()) //s.trim() elimina los espacios en blanco al inicio y al final de cada elemento, (s) es el parámetro que representa cada elemento del array resultante de split(",")
+                        .filter(Boolean); //filter(Boolean) elimina los elementos vacíos del array, ya que Boolean("") es false, mientras que Boolean("texto") es true.
+                
+                const body = {
+                    nombreSuperHeroe: form.nombreSuperHeroe.value,
+                    nombreReal: form.nombreReal.value,
+                    edad: Number(form.edad.value),
+                    planetaOrigen: form.planetaOrigen.value,
+                    debilidad: form.debilidad.value,
+                    poderes: splitCSV(form.poderes.value),
+                    aliados: splitCSV(form.aliados.value),
+                    enemigos: splitCSV(form.enemigos.value),
+                    creador: form.creador.value
+                };
+
+                const res = await fetch(`/api/heroes/id/<%= heroe.id || heroe._id %>`, { //heroe.id se obtiene del objeto heroe que se pasa a la vista desde el servidor, y se inserta en la URL para indicar qué héroe se está editando.
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.ok) {
+                    window.location.href = "/dashboard"; //Redirige al dashboard después de una actualización exitosa
+                } else {
+                    const error = await res.json();
+                    alert("Error al guardar" + (error.message || JSON.stringify(error)),
+                    );
+                }
+            });
+    </script>
+    
+    <!-- Para editar usamos en el navegador la direccion http://localhost:3000/dashboard/edit/:id-->
+</body>
+</html>

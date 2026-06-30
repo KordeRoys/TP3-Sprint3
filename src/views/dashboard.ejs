@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body>
+
+    <h1> Lista de SuperHéroes</h1>
+
+    <a href="/dashboard/nuevo"> AGREGAR HEROE</a>
+ 
+    <ul>
+        <!--Hacemos un lop por cada heroe y mostramos su nombre y edad-->
+        <!--heroes es el nombre de la variable que proviene de la carpeta controllers, y hero es cada elemento del array heroes que estamos iterando con forEach. Cada hero representa un superhéroe individual con sus propiedades como nombreSuperHeroe, edad, etc. Este código genera una lista de héroes en el dashboard, mostrando su nombre y edad, y proporcionando enlaces para editar o eliminar cada héroe.-->
+        <% heroes.forEach(function(hero) { %> 
+        <li> <!-- (heroes) proviene de la carpeta controllers que exportamos para acá -->
+            
+            <!-- Usamos _id el valor que viene de el id mongodb-->
+             <a href="/dashboard/edit/<%= hero._id %>"> <!-- (hero) proviene del forEach, y _id es el valor que viene de mongodb, lo usamos para redirigir a la página de edición específica de cada héroe. Al hacer clic en el enlace, se dirigirá al usuario a la ruta /dashboard/edit/ seguida del ID del héroe, lo que permitirá editar los detalles de ese héroe en particular. -->
+                - <%= hero.nombreSuperHeroe %> - (Edad: <%= hero.edad %>)
+             </a>
+             <button onclick="eliminar('<%= hero._id %>', '<%= hero.nombreSuperHeroe %>')">Eliminar</button> <!-- <%= hero._id %>', '<%= hero.nombreSuperHeroe %>   -->
+             <button onclick="location.href='/dashboard/edit/<%= hero._id %>'">Editar</button> <!-- Location.href redirige a la página de edición -->
+        </li>
+        <% }); %>
+    </ul>
+
+    <script>
+        async function eliminar(id, nombre) {
+            const confirmar = confirm("¿Estas seguro que quieres eliminar a " + nombre + "? Esto no se puede deshacer");
+            if(!confirmar) return;// ! es operador de negacion, si confirmar es false(NO SE CONFIRMO), entonces no se ejecuta el codigo de eliminar y se sale de la funcion con return.
+            //Si confirma, la constante res va a esperar la respuesta de la peticion fetch, que es una solicitud HTTP para eliminar el héroe con el id especificado. La URL de la solicitud es "/api/heroes/id/" seguida del id del héroe que se desea eliminar, y el método HTTP utilizado es "DELETE".
+
+            const res = await fetch("/api/heroes/id/" + id, {method: "DELETE"}); // method: "DELETE" indica que se está realizando una solicitud HTTP DELETE para eliminar el recurso especificado por la URL. En este caso, se está intentando eliminar un héroe con un ID específico en la ruta "/api/heroes/id/" seguida del ID del héroe que se desea eliminar.
+
+            if(res.ok) {
+                window.location.reload(); // Recarga la página para reflejar los cambios después de eliminar un héroe
+            } else {
+                const error = await res.json();
+                alert("Error al eliminar:" + (error.message || JSON.stringify(error))); // JSON.stringify(error) convierte el objeto error en una cadena legible para mostrar en el alert
+            }
+        }
+    </script>
+    
+</body>
+</html>

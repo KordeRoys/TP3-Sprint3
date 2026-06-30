@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar heroe</title>
+</head>
+<body>
+    <h1> Agregar heroe</h1>
+    <form id="superHeroForm">
+        <label for="nombreSuperHeroe">Nombre del heroe:</label>
+        <input type="text" id="nombreSuperHeroe" name="nombreSuperHeroe" required><br>
+
+        <label for="nombreReal">Nombre Real:</label>
+        <input type="text" id="nombreReal" name="nombreReal" required><br>
+
+        <label for="edad">Edad:</label>
+        <input type="number" id="edad" name="edad" min="0" required><br>
+
+        <label for="planetaOrigen">Planeta de Origen:</label>
+        <input type="text" id="planetaOrigen" name="planetaOrigen" required><br>
+
+        <label for="debilidad">Debilidad:</label>
+        <input type="text" id="debilidad" name="debilidad" required><br>
+
+        <label for="poderes">Poderes (separados por comas):</label>
+        <input type="text" id="poderes" name="poderes"><br>
+
+        <label for="aliados">Aliados: (separados por comas)</label>
+        <input type="text" id="aliados" name="aliados" required><br>
+
+        <label for="enemigos">Enemigos: (separados por comas)</label>
+        <input type="text" id="enemigos" name="enemigos" required><br>
+
+        <button type="submit">Agregar </button>
+    </form>
+
+    <script>
+        document.getElementById("superHeroForm").addEventListener("submit", async function(event) {
+            event.preventDefault(); // Evita el envio tradicional del formulario
+
+            //Obten los valores del formulario 
+            const nombreSuperHeroe = document.getElementById("nombreSuperHeroe").value.trim();
+            const nombreReal = document.getElementById("nombreReal").value.trim();
+            const edad = parseInt(document.getElementById("edad").value);
+            const planetaOrigen = document.getElementById("planetaOrigen").value.trim();
+            const debilidad = document.getElementById("debilidad").value.trim();
+            const poderes = document.getElementById("poderes").value.split(",").map(p => p.trim()).filter(p => p !== ''); // Filtra poderes vacíos
+            const aliados = document.getElementById("aliados").value.split(",").map(a => a.trim()).filter(a => a !== '');
+            const enemigos = document.getElementById("enemigos").value.split(",").map(e => e.trim()).filter(e => e !== '');
+ 
+            //Validaciones
+            const errors = [];
+            if (!nombreSuperHeroe || nombreSuperHeroe.length < 3 || nombreSuperHeroe.length > 60) {
+                errors.push("El nombre del héroe debe tener entre 3 y 60 caracteres.");
+            }
+            if (!nombreReal || nombreReal.length < 3 || nombreReal.length > 60) {
+                errors.push("El nombre real debe tener entre 3 y 60 caracteres.");
+            }
+            if (edad && (isNaN(edad) || edad < 0)) { //isNaN(edad) verifica si edad no es un número, y edad < 0 verifica que no sea negativa
+                errors.push("La edad debe ser un número mayor o igual a 0.");
+            }
+            if (poderes.length < 1 || poderes.some(p => p.length < 3 || p.length > 60)) { //.some verifica si al menos un poder no cumple con la longitud requerida y p => p.length < 3 verifica si el poder tiene menos de 3 caracteres, p.length > 60 verifica si el poder tiene más de 60 caracteres
+                errors.push("Los poderes deben ser al menos un elemento con entre 3 y 60 caracteres");
+            } 
+            if (!planetaOrigen || planetaOrigen.length < 3 || planetaOrigen.length > 60) {
+                errors.push("El planeta de origen debe tener entre 3 y 60 caracteres.");
+            }
+            if (!debilidad || debilidad.length < 3 || debilidad.length > 60) {
+                errors.push("La debilidad debe tener entre 3 y 60 caracteres.");
+            }
+
+             if (errors.length > 0) {
+                alert(errors.join('\n'));// Muestra los errores en un alert, cada error en una nueva línea. .join('\n') une los elementos del array errores en una sola cadena, separándolos por saltos de línea. (con '\n')
+                return; //Detiene el envio si hay errores de validación
+             }
+        
+
+        //Crea el objeto a enviar 
+        const data = {
+                nombreSuperHeroe,
+                nombreReal,
+                edad: edad ? parseInt(edad, 10) : null, // parseInt(edad, 10) convierte la edad a un número entero en base 10, y si edad es falsy (como una cadena vacía), se asigna null. ? es un operador ternario que verifica si edad tiene un valor válido antes de convertirlo a número, evitando que se intente convertir una cadena vacía o un valor no numérico.
+                planetaOrigen,
+                debilidad,
+                poderes,
+                aliados,
+                enemigos
+            };
+
+            try {
+                // Realiza la solicitud POST
+                const response = await fetch("/api/heroes/crear", { //fetch es una función que permite hacer solicitudes HTTP desde el navegador. En este caso, se está haciendo una solicitud POST a la ruta "/api/heroes/crear" para agregar un nuevo héroe.
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('heroe agregado exitosamente');
+                    console.log(result); //Muestra la respuesta en la consola 
+                    window.location.href = "/dashboard"; // Redirige al dashboard después de agregar el héroe
+                } else {
+                    const error = await response.json();
+                    alert('Error al agregar el superhéroe: ' + error.message)
+                    console.log(error);
+                } 
+            } catch (err) {
+                console.error('Error en la solicitud:', err);
+                alert('Ocurrio un error inesperado.');
+            }
+        });
+    </script>
+    
+    <!-- Direccion en el buscador http://localhost:3000/dashboard/nuevo-->
+
+
+</body>
+</html>

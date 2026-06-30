@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Villanos</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1{
+            color: red;
+        }
+        p{
+            font-size: 10px;
+        }
+        a{
+            text-decoration: none;
+            color: skyblue;
+        }
+        a:hover{
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1> Lista de Villanos</h1>
+
+    <ul><!-- 
+        <% código %>: ejecuta código JS (por ejemplo bucles, condiciones).
+        <%= valor %>: imprime el valor escapado dentro del HTML.
+        <%- valor %>: imprime el valor sin escapar.
+        <%# comentario %>: es un comentario de EJS y no se muestra en el HTML.
+        -->
+        <%  villanos.forEach(function(villano) { %> 
+            <li>
+                <a href="/villanos/ <%= villanos.id >%"> 
+                    <strong><%= villano.nombre %></strong> - Poder: <%= villano.poder %>
+                </a>
+            </li>
+        <% }); >%
+    </ul>
+
+</body>
+</html>
